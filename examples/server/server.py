@@ -109,6 +109,7 @@ def _log_scan(endpoint: str, result: dict) -> None:
             result.get("sharpness"),
         )
 
+
 # ---------------------------------------------------------------------------
 # Configuration — set before the lifespan starts (TestClient or uvicorn.run)
 # ---------------------------------------------------------------------------
@@ -219,7 +220,9 @@ def _decode_bgr(data: bytes) -> np.ndarray:
     return bgr
 
 
-def _hits_for_catalog(catalog: cvg.CatalogLike, game: str, query_emb: np.ndarray, top_k: int) -> list[dict]:
+def _hits_for_catalog(
+    catalog: cvg.CatalogLike, game: str, query_emb: np.ndarray, top_k: int
+) -> list[dict]:
     """Search one catalog, attaching record metadata (name/identifiers) when available.
 
     Catalog v2 exposes ``search_records`` with the full card record; Catalog v1
@@ -416,7 +419,9 @@ async def identify(request: Request):
     Add it to your client-side rolling buffer for the next request.
     """
     if embeddings_only:
-        raise HTTPException(status_code=404, detail="Image endpoints are disabled in embeddings-only mode")
+        raise HTTPException(
+            status_code=404, detail="Image endpoints are disabled in embeddings-only mode"
+        )
     try:
         body = await request.json()
     except Exception:
@@ -459,7 +464,9 @@ async def identify_upload(
         curl -X POST http://localhost:8000/identify/upload -F "file=@card.jpg"
     """
     if embeddings_only:
-        raise HTTPException(status_code=404, detail="Image endpoints are disabled in embeddings-only mode")
+        raise HTTPException(
+            status_code=404, detail="Image endpoints are disabled in embeddings-only mode"
+        )
     data = await file.read()
     try:
         bgr = _decode_bgr(data)
