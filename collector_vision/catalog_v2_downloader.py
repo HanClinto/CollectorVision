@@ -68,6 +68,8 @@ class CatalogV2Downloader:
     """One installed Catalog v2 snapshot selected from the moving feed."""
 
     def __init__(self, catalog: CatalogV2, snapshot_path: Path) -> None:
+        # Snapshot reconstruction stays packed; only the final search matrix is widened.
+        catalog.embeddings = np.ascontiguousarray(catalog.embeddings, dtype=np.float32)
         self._catalog = catalog
         self.snapshot_path = snapshot_path
 

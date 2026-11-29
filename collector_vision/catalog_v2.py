@@ -65,7 +65,9 @@ class CatalogV2:
     """A loaded, searchable Catalog v2 snapshot.
 
     Loading by game discovers the recommended matching catalog in the moving
-    feed. Catalog v1 remains independent.
+    feed. Loaded Python catalogs expose ``embeddings`` as a contiguous float32
+    matrix; downloads and local snapshots store packed float16. Catalog v1
+    remains independent.
     """
 
     def __init__(self, *args: object, **kwargs: object) -> None:

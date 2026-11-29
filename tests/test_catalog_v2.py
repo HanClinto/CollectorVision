@@ -222,7 +222,8 @@ def test_installs_current_catalog_from_feed(
     assert catalog.version == 2
     assert catalog.metadata_loaded
     assert catalog.embedding.dimensions == 2
-    assert catalog.embeddings.dtype == np.dtype("<f2")
+    assert catalog.embeddings.dtype == np.dtype(np.float32)
+    assert catalog.embeddings.flags.c_contiguous
     assert [record.key("test") for record in catalog.records] == [
         "test:b:face:1",
         "test:c",
@@ -246,11 +247,18 @@ def test_installs_current_catalog_from_feed(
         "name": "Gamma",
         "promo": True,
     }
-    assert np.array_equal(
-        catalog.embeddings,
-        np.asarray([[0.5, 0.5], [1.0, 0.0]], dtype="<f2"),
+    packed = np.asarray([[0.5, 0.5], [1.0, 0.0]], dtype="<f2")
+    original_matrix = catalog.embeddings
+    assert np.array_equal(original_matrix, packed)
+    assert gzip.decompress((downloader.snapshot_path / "embeddings.f16.gz").read_bytes()) == (
+        packed.tobytes()
     )
-    assert catalog.search(np.asarray([1.0, 0.0], dtype=np.float32), top_k=1) == [(1.0, "c")]
+    query = np.asarray([1.0, 0.0], dtype=np.float32)
+    assert catalog.search(query, top_k=1) == [(1.0, "c")]
+    assert [(hit["score"], hit["card_id"]) for hit in catalog.search_records(query, top_k=1)] == [
+        (1.0, "c")
+    ]
+    assert downloader.load().embeddings is original_matrix
 
 
 def test_recognition_only_discards_metadata_after_parsing(
@@ -487,6 +495,7 @@ def test_offline_open_uses_latest_installed_version(
     )
 
     assert offline.version == 1
+    assert offline.load().embeddings.dtype == np.dtype(np.float32)
     assert publication.calls == []
 
 
