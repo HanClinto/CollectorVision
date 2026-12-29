@@ -2,10 +2,10 @@
 """Watch a scanner output folder for tightly cropped Pokémon card fronts.
 
 From the repository root, run:
-    python examples/example_scanning_folder_watcher.py scans --csv cards.csv
+    python examples/scanning_folder_watcher/example_scanning_folder_watcher.py scans --csv cards.csv
 
 For a Ricoh fi-8170, start with 300 dpi simplex color, auto-crop and deskew.
-Save one JPEG or PNG per front directly into scans/. See the README for
+Save one JPEG or PNG per front directly into scans/. See the adjacent README for
 PaperStream Capture job settings and the Windows command to start a batch.
 
 Use unique filenames across batches. Stop with Ctrl+C and restart with the
